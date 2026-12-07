@@ -52,6 +52,8 @@ func main() {
 	mux.HandleFunc("POST /register", userHandler.Register)
 	mux.HandleFunc("POST /login", userHandler.Login)
 
+	mux.HandleFunc("POST /refresh", userHandler.Refresh)
+
 	authMiddleware := middleware.Auth(cfg.JWTSecret)
 	mux.Handle("GET /profile", authMiddleware(http.HandlerFunc(userHandler.GetProfile)))
 

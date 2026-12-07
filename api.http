@@ -21,6 +21,24 @@ Content-Type: application/json
   "password": "test12345"
 }
 
+### Refresh
+POST http://localhost:8080/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "HEmGeD4RqpLOLJX5pkP2Pjg-avElQ7aUMUYBPpVxf2g="
+}
+
+### Logtest
+POST http://localhost:8080/register
+Content-Type: application/json
+
+{
+  "email": "logtest@mail.com",
+  "password": "password123",
+  "name": "Log Test"
+}
+
 ### Create workout
 POST {{baseUrl}}/workouts
 Authorization: Bearer {{token}}

@@ -32,6 +32,15 @@ type LoginResponse struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+type RefreshRequest struct {
+	RefreshToken string `json:"refresh_token" validate:"required"`
+}
+
+type RefreshResponse struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+}
+
 func (h *UserHandler) Register(writer http.ResponseWriter, clientData *http.Request) {
 	var req RegisterRequest
 	if err := json.NewDecoder(clientData.Body).Decode(&req); err != nil {
@@ -93,4 +102,36 @@ func (h *UserHandler) GetProfile(writer http.ResponseWriter, clientData *http.Re
 	writer.Header().Set("Content-Type", "application/json")
 	writer.WriteHeader(http.StatusOK)
 	json.NewEncoder(writer).Encode(user)
+}
+
+func (h *UserHandler) Refresh(writer http.ResponseWriter, clientData *http.Request) {
+	var req RefreshRequest
+	err := json.NewDecoder(clientData.Body).Decode(&req)
+	if err != nil {
+		http.Error(writer, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	if !validateRequest(writer, req) {
+		return
+	}
+
+	userID, newRefreshToken, err := h.service.RotateRefreshToken(clientData.Context(), req.RefreshToken)
+	if err != nil {
+		http.Error(writer, "invalid refresh token", http.StatusUnauthorized)
+		return
+	}
+
+	accessToken, err := h.service.GenerateAccessToken(userID)
+	if err != nil {
+		http.Error(writer, "failed to generate access token", http.StatusInternalServerError)
+		return
+	}
+
+	writer.Header().Set("Content-Type", "application/json")
+	writer.WriteHeader(http.StatusOK)
+	json.NewEncoder(writer).Encode(RefreshResponse{
+		AccessToken:  accessToken,
+		RefreshToken: newRefreshToken,
+	})
 }

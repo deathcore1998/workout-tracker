@@ -71,3 +71,11 @@ func (s *UserService) Login(ctx context.Context, email, password string) (string
 func (s *UserService) GetByID(ctx context.Context, id int) (*models.User, error) {
 	return s.repo.GetByID(ctx, id)
 }
+
+func (s *UserService) RotateRefreshToken(ctx context.Context, oldToken string) (int, string, error) {
+	return s.refreshTokenService.Rotate(ctx, oldToken)
+}
+
+func (s *UserService) GenerateAccessToken(userID int) (string, error) {
+	return auth.GenerateToken(userID, s.jwtSecret)
+}
