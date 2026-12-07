@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/deathcore1998/workout-tracker/internal/config"
 	"github.com/deathcore1998/workout-tracker/internal/database"
@@ -36,9 +37,12 @@ func main() {
 
 	defer pool.Close()
 
+	refreshTokenRepo := repositories.NewRefreshTokenRepository(pool)
+	refreshTokenService := services.NewRefreshTokenService(refreshTokenRepo, 30*24*time.Hour)
+
 	userRepo := repositories.NewUserRepository(pool)
-	userService := services.NewUserService(userRepo)
-	userHandler := handlers.NewUserHandler(userService, cfg.JWTSecret)
+	userService := services.NewUserService(userRepo, refreshTokenService, cfg.JWTSecret)
+	userHandler := handlers.NewUserHandler(userService)
 
 	workoutRepo := repositories.NewWorkoutRepository(pool)
 	workoutService := services.NewWorkoutService(workoutRepo)

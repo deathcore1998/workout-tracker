@@ -19,3 +19,10 @@ type WorkoutRepository interface {
 	Update(ctx context.Context, workout *models.Workout) error
 	Delete(ctx context.Context, id, userID int) error
 }
+
+type RefreshTokenRepository interface {
+	Create(ctx context.Context, token *models.RefreshToken) error
+	GetByTokenHash(ctx context.Context, tokenHash string) (*models.RefreshToken, error)
+	Revoke(ctx context.Context, tokenHash string) error
+	DeleteExpired(ctx context.Context) error
+}

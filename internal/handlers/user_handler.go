@@ -4,18 +4,16 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/deathcore1998/workout-tracker/internal/auth"
 	"github.com/deathcore1998/workout-tracker/internal/middleware"
 	"github.com/deathcore1998/workout-tracker/internal/services"
 )
 
 type UserHandler struct {
-	service   *services.UserService
-	jwtSecret string
+	service *services.UserService
 }
 
-func NewUserHandler(service *services.UserService, jwtSecret string) *UserHandler {
-	return &UserHandler{service: service, jwtSecret: jwtSecret}
+func NewUserHandler(service *services.UserService) *UserHandler {
+	return &UserHandler{service: service}
 }
 
 type RegisterRequest struct {
@@ -30,7 +28,8 @@ type LoginRequest struct {
 }
 
 type LoginResponse struct {
-	Token string `json:"token"`
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 func (h *UserHandler) Register(writer http.ResponseWriter, clientData *http.Request) {
@@ -67,21 +66,15 @@ func (h *UserHandler) Login(writer http.ResponseWriter, clientData *http.Request
 		return
 	}
 
-	user, err := h.service.Login(clientData.Context(), req.Email, req.Password)
+	accessToken, refreshToken, err := h.service.Login(clientData.Context(), req.Email, req.Password)
 	if err != nil {
 		http.Error(writer, "invalid credentials", http.StatusUnauthorized)
 		return
 	}
 
-	token, err := auth.GenerateToken(user.ID, h.jwtSecret)
-	if err != nil {
-		http.Error(writer, "failed to generate token", http.StatusInternalServerError)
-		return
-	}
-
 	writer.Header().Set("Content-Type", "application/json")
 	writer.WriteHeader(http.StatusOK)
-	json.NewEncoder(writer).Encode(LoginResponse{Token: token})
+	json.NewEncoder(writer).Encode(LoginResponse{AccessToken: accessToken, RefreshToken: refreshToken})
 }
 
 func (h *UserHandler) GetProfile(writer http.ResponseWriter, clientData *http.Request) {

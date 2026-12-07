@@ -4,16 +4,19 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/deathcore1998/workout-tracker/internal/auth"
 	"github.com/deathcore1998/workout-tracker/internal/models"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type UserService struct {
-	repo UserRepository
+	repo                UserRepository
+	refreshTokenService *RefreshTokenService
+	jwtSecret           string
 }
 
-func NewUserService(repo UserRepository) *UserService {
-	return &UserService{repo: repo}
+func NewUserService(repo UserRepository, refreshTokenService *RefreshTokenService, jwtSecret string) *UserService {
+	return &UserService{repo: repo, refreshTokenService: refreshTokenService, jwtSecret: jwtSecret}
 }
 
 func (s *UserService) Register(ctx context.Context, email, password, name string) (*models.User, error) {
@@ -41,17 +44,28 @@ func (s *UserService) Register(ctx context.Context, email, password, name string
 	return user, nil
 }
 
-func (s *UserService) Login(ctx context.Context, email, password string) (*models.User, error) {
+func (s *UserService) Login(ctx context.Context, email, password string) (string, string, error) {
 	user, err := s.repo.GetByEmail(ctx, email)
 	if err != nil || user == nil {
-		return nil, fmt.Errorf("invalid credentials")
+		return "", "", fmt.Errorf("invalid credentials")
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
 	if err != nil {
-		return nil, fmt.Errorf("invalid credentials")
+		return "", "", fmt.Errorf("invalid credentials")
 	}
-	return user, nil
+
+	accessToken, err := auth.GenerateToken(user.ID, s.jwtSecret)
+	if err != nil {
+		return "", "", fmt.Errorf("generate access token: %w", err)
+	}
+
+	refreshToken, err := s.refreshTokenService.Generate(ctx, user.ID)
+	if err != nil {
+		return "", "", fmt.Errorf("generate refresh token: %w", err)
+	}
+
+	return accessToken, refreshToken, nil
 }
 
 func (s *UserService) GetByID(ctx context.Context, id int) (*models.User, error) {
