@@ -26,3 +26,10 @@ type RefreshTokenRepository interface {
 	Revoke(ctx context.Context, tokenHash string) error
 	DeleteExpired(ctx context.Context) error
 }
+
+type RefreshTokenServiceInterface interface {
+	Generate(ctx context.Context, userID int) (string, error)
+	Validate(ctx context.Context, token string) (int, error)
+	Revoke(ctx context.Context, token string) error
+	Rotate(ctx context.Context, oldToken string) (int, string, error)
+}

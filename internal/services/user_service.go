@@ -11,11 +11,11 @@ import (
 
 type UserService struct {
 	repo                UserRepository
-	refreshTokenService *RefreshTokenService
+	refreshTokenService RefreshTokenServiceInterface
 	jwtSecret           string
 }
 
-func NewUserService(repo UserRepository, refreshTokenService *RefreshTokenService, jwtSecret string) *UserService {
+func NewUserService(repo UserRepository, refreshTokenService RefreshTokenServiceInterface, jwtSecret string) *UserService {
 	return &UserService{repo: repo, refreshTokenService: refreshTokenService, jwtSecret: jwtSecret}
 }
 
