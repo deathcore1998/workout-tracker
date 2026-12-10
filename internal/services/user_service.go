@@ -79,3 +79,7 @@ func (s *UserService) RotateRefreshToken(ctx context.Context, oldToken string) (
 func (s *UserService) GenerateAccessToken(userID int) (string, error) {
 	return auth.GenerateToken(userID, s.jwtSecret)
 }
+
+func (s *UserService) RevokeRefreshToken(ctx context.Context, token string) error {
+	return s.refreshTokenService.Revoke(ctx, token)
+}

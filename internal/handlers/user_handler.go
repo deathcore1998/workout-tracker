@@ -41,6 +41,10 @@ type RefreshResponse struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+type LogoutRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
 func (h *UserHandler) Register(writer http.ResponseWriter, clientData *http.Request) {
 	var req RegisterRequest
 	if err := json.NewDecoder(clientData.Body).Decode(&req); err != nil {
@@ -134,4 +138,25 @@ func (h *UserHandler) Refresh(writer http.ResponseWriter, clientData *http.Reque
 		AccessToken:  accessToken,
 		RefreshToken: newRefreshToken,
 	})
+}
+
+func (h *UserHandler) Logout(writer http.ResponseWriter, clientData *http.Request) {
+	var req LogoutRequest
+	err := json.NewDecoder(clientData.Body).Decode(&req)
+	if err != nil {
+		http.Error(writer, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	if !validateRequest(writer, req) {
+		return
+	}
+
+	err = h.service.RevokeRefreshToken(clientData.Context(), req.RefreshToken)
+	if err != nil {
+		http.Error(writer, "invalid refresh token", http.StatusUnauthorized)
+		return
+	}
+
+	writer.WriteHeader(http.StatusNoContent)
 }
