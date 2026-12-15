@@ -1,18 +1,25 @@
-### Переменные
+### Variables
 @baseUrl = http://localhost:8080
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTQ5NDMwMjUsImlhdCI6MTc5NDg1NjYyNX0.T6qd6EBqCSbPgZ5awbJMK-egw4QF1797ccDf8mEGfew
+@token = YOUR_ACCESS_TOKEN
+@refreshToken = YOUR_REFRESH_TOKEN
+
+### ============================================
+### AUTH
+### ============================================
 
 ### Register
+# Creates a new user
 POST {{baseUrl}}/register
 Content-Type: application/json
 
 {
-    "email": "deathcore2@mail.com",
-    "password": "test12345",
-    "name": "Deathcore"
+  "email": "deathcore2@mail.com",
+  "password": "test12345",
+  "name": "Deathcore"
 }
 
 ### Login
+# Returns access + refresh tokens
 POST {{baseUrl}}/login
 Content-Type: application/json
 
@@ -22,53 +29,71 @@ Content-Type: application/json
 }
 
 ### Refresh
-POST http://localhost:8080/refresh
+# Rotates refresh token and returns new access + refresh
+POST {{baseUrl}}/refresh
 Content-Type: application/json
 
 {
-  "refresh_token": "HEmGeD4RqpLOLJX5pkP2Pjg-avElQ7aUMUYBPpVxf2g="
+  "refresh_token": "{{refreshToken}}"
 }
 
-### Logtest
-POST http://localhost:8080/register
+### Logout
+# Revokes refresh token
+POST {{baseUrl}}/logout
 Content-Type: application/json
 
 {
-  "email": "logtest@mail.com",
-  "password": "password123",
-  "name": "Log Test"
+  "refresh_token": "{{refreshToken}}"
 }
+
+### ============================================
+### USER
+### ============================================
+
+### GetProfile
+# Returns current user data (protected)
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+### ============================================
+### WORKOUTS
+### ============================================
 
 ### Create workout
+# Creates a new workout (protected)
 POST {{baseUrl}}/workouts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Трицепс",
+  "name": "Triceps",
   "date": "2026-11-03T10:00:00Z",
-  "notes": "Тяжело"
+  "notes": "Heavy"
 }
 
-### List
+### List workouts
+# Returns all workouts of current user (protected)
 GET {{baseUrl}}/workouts
 Authorization: Bearer {{token}}
 
-### Get
+### Get workout
+# Returns one workout by ID (protected)
 GET {{baseUrl}}/workouts/1
 Authorization: Bearer {{token}}
 
-### Update
+### Update workout
+# Updates workout by ID (protected)
 PUT {{baseUrl}}/workouts/3
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Ноги",
+  "name": "Legs",
   "date": "2026-11-03T10:00:00Z",
-  "notes": "Очень тяжело"
+  "notes": "Very heavy"
 }
 
-### Delete
+### Delete workout
+# Deletes workout by ID (protected)
 DELETE {{baseUrl}}/workouts/1
 Authorization: Bearer {{token}}

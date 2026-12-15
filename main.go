@@ -16,8 +16,21 @@ import (
 	"github.com/deathcore1998/workout-tracker/internal/middleware"
 	"github.com/deathcore1998/workout-tracker/internal/repositories"
 	"github.com/deathcore1998/workout-tracker/internal/services"
+
+	_ "github.com/deathcore1998/workout-tracker/docs"
+
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// @securityDefinitions.apikey 	BearerAuth
+// @in 							header
+// @name 						Authorization
+// @description 				Type "Bearer" followed by a space and JWT token.
+// @title           			Workout Tracker API
+// @version         			1.0
+// @description     			REST API for tracking workouts
+// @host            			localhost:8080
+// @BasePath        			/
 func main() {
 
 	env := os.Getenv("ENV")
@@ -65,6 +78,9 @@ func main() {
 	mux.Handle("DELETE /workouts/{id}", authMiddleware(http.HandlerFunc(workoutHandler.Delete)))
 
 	fmt.Printf("Server running on http://localhost: %s\n", cfg.ServerPort)
+
+	// Swagger UI
+	mux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	loggedMux := middleware.Logger(mux)
 	if err := http.ListenAndServe(":"+cfg.ServerPort, loggedMux); err != nil {

@@ -27,6 +27,18 @@ type CreateWorkoutRequest struct {
 
 type UpdateWorkoutRequest = CreateWorkoutRequest
 
+// Create godoc
+// @Summary      Create workout
+// @Description  Creates a new workout for current user
+// @Tags         workouts
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        request body CreateWorkoutRequest true "Workout data"
+// @Success      201 {object} models.Workout
+// @Failure      400 {string} string "invalid request"
+// @Failure      401 {string} string "unauthorized"
+// @Router       /workouts [post]
 func (handler *WorkoutHandler) Create(writer http.ResponseWriter, clientData *http.Request) {
 	userID, ok := clientData.Context().Value(middleware.UserID).(int)
 	if !ok {
@@ -59,6 +71,16 @@ func (handler *WorkoutHandler) Create(writer http.ResponseWriter, clientData *ht
 	json.NewEncoder(writer).Encode(workout)
 }
 
+// List godoc
+// @Summary      List workouts
+// @Description  Returns all workouts of current user
+// @Tags         workouts
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {array} models.Workout
+// @Failure      401 {string} string "unauthorized"
+// @Router       /workouts [get]
 func (handler *WorkoutHandler) List(writer http.ResponseWriter, clientData *http.Request) {
 	userID, ok := clientData.Context().Value(middleware.UserID).(int)
 	if !ok {
@@ -77,6 +99,19 @@ func (handler *WorkoutHandler) List(writer http.ResponseWriter, clientData *http
 	json.NewEncoder(writer).Encode(workouts)
 }
 
+// Get godoc
+// @Summary      Get workout
+// @Description  Returns one workout by ID
+// @Tags         workouts
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "Workout ID"
+// @Success      200 {object} models.Workout
+// @Failure      400 {string} string "invalid id"
+// @Failure      401 {string} string "unauthorized"
+// @Failure      404 {string} string "workout not found"
+// @Router       /workouts/{id} [get]
 func (handler *WorkoutHandler) Get(writer http.ResponseWriter, clientData *http.Request) {
 	userID, ok := clientData.Context().Value(middleware.UserID).(int)
 	if !ok {
@@ -102,6 +137,20 @@ func (handler *WorkoutHandler) Get(writer http.ResponseWriter, clientData *http.
 	json.NewEncoder(writer).Encode(workout)
 }
 
+// Update godoc
+// @Summary      Update workout
+// @Description  Updates workout by ID
+// @Tags         workouts
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "Workout ID"
+// @Param        request body UpdateWorkoutRequest true "Workout data"
+// @Success      200 {object} models.Workout
+// @Failure      400 {string} string "invalid request"
+// @Failure      401 {string} string "unauthorized"
+// @Failure      404 {string} string "workout not found"
+// @Router       /workouts/{id} [put]
 func (handler *WorkoutHandler) Update(writer http.ResponseWriter, clientData *http.Request) {
 	userID, ok := clientData.Context().Value(middleware.UserID).(int)
 	if !ok {
@@ -142,6 +191,18 @@ func (handler *WorkoutHandler) Update(writer http.ResponseWriter, clientData *ht
 	json.NewEncoder(writer).Encode(workout)
 }
 
+// Delete godoc
+// @Summary      Delete workout
+// @Description  Deletes workout by ID
+// @Tags         workouts
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "Workout ID"
+// @Success      204 {string} string "no content"
+// @Failure      401 {string} string "unauthorized"
+// @Failure      404 {string} string "workout not found"
+// @Router       /workouts/{id} [delete]
 func (handler *WorkoutHandler) Delete(writer http.ResponseWriter, clientData *http.Request) {
 	userID, ok := clientData.Context().Value(middleware.UserID).(int)
 	if !ok {
